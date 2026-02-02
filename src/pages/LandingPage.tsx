@@ -1,0 +1,394 @@
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Wallet,
+  TrendingUp,
+  CreditCard,
+  Target,
+  Bell,
+  BarChart3,
+  Menu,
+  X,
+  Send,
+  CheckCircle,
+  AlertCircle,
+} from 'lucide-react';
+import { api } from '../lib/api';
+
+export default function LandingPage() {
+  const navigate = useNavigate();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [submitting, setSubmitting] = useState(false);
+  const [feedbackStatus, setFeedbackStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({
+    type: null,
+    message: '',
+  });
+
+  const sectionRefs = useRef<(section: HTMLElement | null) => void>(() => { });
+  const featuresRef = useRef<HTMLElement>(null);
+  const feedbackRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('animate-reveal');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    if (featuresRef.current) observer.observe(featuresRef.current);
+    if (feedbackRef.current) observer.observe(feedbackRef.current);
+
+    return () => observer.disconnect();
+  }, []);
+
+  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleFeedbackSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setFeedbackStatus({ type: null, message: '' });
+
+    try {
+      await api.feedback.submit(formData);
+
+      setFeedbackStatus({
+        type: 'success',
+        message: 'Thank you for your feedback! We will get back to you soon.',
+      });
+      setFormData({ name: '', email: '', message: '' });
+      setTimeout(() => setFeedbackStatus({ type: null, message: '' }), 5000);
+    } catch (error: any) {
+      setFeedbackStatus({
+        type: 'error',
+        message: error.message || 'An error occurred. Please try again later.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const features = [
+    {
+      icon: Wallet,
+      title: 'Income Tracking',
+      description: 'Track income from multiple sources with detailed records and history.',
+    },
+    {
+      icon: TrendingUp,
+      title: 'Expense Management',
+      description: 'Categorize and monitor expenses across 9 different categories.',
+    },
+    {
+      icon: CreditCard,
+      title: 'EMI Calculator',
+      description: 'Calculate and track loan EMIs with automatic payment reminders.',
+    },
+    {
+      icon: Target,
+      title: 'Savings Goals',
+      description: 'Set financial goals and track your progress towards them.',
+    },
+    {
+      icon: Bell,
+      title: 'Smart Alerts',
+      description: 'Get notified about upcoming EMI payments and spending warnings.',
+    },
+    {
+      icon: BarChart3,
+      title: 'Financial Reports',
+      description: 'Generate comprehensive monthly reports and downloadable PDFs.',
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-white">
+      <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center">
+                <Wallet className="w-6 h-6 text-white" />
+              </div>
+              <span className="text-xl font-bold text-gray-900">FinanceTracker</span>
+            </div>
+
+            <div className="hidden md:flex items-center space-x-8">
+              <a href="#features" className="text-gray-700 hover:text-primary-600 transition-colors">
+                Features
+              </a>
+              <a href="#feedback" className="text-gray-700 hover:text-primary-600 transition-colors">
+                Contact
+              </a>
+              <button
+                onClick={() => navigate('/login')}
+                className="px-4 py-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+              >
+                Login
+              </button>
+              <button
+                onClick={() => navigate('/signup')}
+                className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors font-medium"
+              >
+                Get Started
+              </button>
+            </div>
+
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="md:hidden p-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+            >
+              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+
+          {isMenuOpen && (
+            <div className="md:hidden pb-4 space-y-3">
+              <a href="#features" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                Features
+              </a>
+              <a href="#feedback" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                Contact
+              </a>
+              <div className="grid grid-cols-2 gap-2 pt-2">
+                <button
+                  onClick={() => navigate('/login')}
+                  className="px-4 py-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors border border-primary-600"
+                >
+                  Login
+                </button>
+                <button
+                  onClick={() => navigate('/signup')}
+                  className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors font-medium"
+                >
+                  Get Started
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </nav>
+
+      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-100 via-teal-50 to-cyan-100 animate-mesh py-32 px-4 min-h-[80vh] flex items-center justify-center">
+        {/* Animated Background Elements */}
+        <div className="absolute top-20 left-[10%] w-64 h-64 bg-primary-200/30 rounded-full blur-3xl animate-float" />
+        <div className="absolute bottom-20 right-[10%] w-96 h-96 bg-secondary-200/30 rounded-full blur-3xl animate-float-delayed" />
+
+        {/* Floating Geometric Shapes (Glassmorphism) */}
+        <div className="absolute top-1/4 left-1/4 w-12 h-12 glass-card rounded-lg rotate-12 animate-float opacity-40 hidden md:block" />
+        <div className="absolute bottom-1/4 right-1/4 w-16 h-16 glass-card rounded-full animate-float-delayed opacity-40 hidden md:block" />
+        <div className="absolute top-1/2 right-[15%] w-8 h-8 glass-card rounded-md -rotate-12 animate-float opacity-30 hidden md:block" />
+
+        <div className="max-w-7xl mx-auto text-center relative z-10 animate-reveal">
+          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+            Take Control of Your{' '}
+            <span className="bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">
+              Financial Future
+            </span>
+          </h1>
+          <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+            Smart expense tracking, loan management, and savings planning all in one place. Perfect for families managing debt and building wealth.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <button
+              onClick={() => navigate('/login')}
+              className="px-8 py-4 bg-white border-2 border-primary-600 text-primary-600 rounded-lg font-semibold hover:bg-primary-50 transition-all hover:scale-105"
+            >
+              Sign In
+            </button>
+            <button
+              onClick={() => navigate('/signup')}
+              className="px-8 py-4 bg-gradient-to-r from-primary-600 to-secondary-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all hover:scale-105"
+            >
+              Start Free Today
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" ref={featuresRef} className="py-20 px-4 bg-white opacity-0">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Powerful Features</h2>
+            <p className="text-xl text-gray-600">Everything you need to manage your finances effectively</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {features.map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <div
+                  key={index}
+                  className="p-8 bg-gradient-to-br from-gray-50 to-white rounded-2xl border border-gray-200 hover:border-primary-300 hover:shadow-lg transition-all hover:scale-105"
+                >
+                  <div className="w-14 h-14 bg-primary-100 rounded-lg flex items-center justify-center mb-4">
+                    <Icon className="w-7 h-7 text-primary-600" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-3">{feature.title}</h3>
+                  <p className="text-gray-600 leading-relaxed">{feature.description}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section id="feedback" ref={feedbackRef} className="py-20 px-4 bg-gradient-to-br from-gray-50 to-gray-100 opacity-0">
+        <div className="max-w-2xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Get in Touch</h2>
+            <p className="text-xl text-gray-600">
+              Have questions or feedback? We'd love to hear from you.
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-lg p-8">
+            {feedbackStatus.type && (
+              <div
+                className={`mb-6 p-4 rounded-lg flex items-center space-x-3 ${feedbackStatus.type === 'success'
+                  ? 'bg-green-50 border border-green-200'
+                  : 'bg-red-50 border border-red-200'
+                  }`}
+              >
+                {feedbackStatus.type === 'success' ? (
+                  <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+                ) : (
+                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                )}
+                <p
+                  className={`${feedbackStatus.type === 'success' ? 'text-green-700' : 'text-red-700'
+                    }`}
+                >
+                  {feedbackStatus.message}
+                </p>
+              </div>
+            )}
+
+            <form onSubmit={handleFeedbackSubmit} className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Name
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleFormChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                  placeholder="Your name"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleFormChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                  placeholder="your@email.com"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Message
+                </label>
+                <textarea
+                  name="message"
+                  value={formData.message}
+                  onChange={handleFormChange}
+                  rows={5}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all resize-none"
+                  placeholder="Tell us your feedback or questions..."
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+              >
+                <Send className="w-5 h-5" />
+                <span>{submitting ? 'Sending...' : 'Send Feedback'}</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-gray-900 text-gray-400 py-12 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <div>
+              <div className="flex items-center space-x-3 mb-4">
+                <div className="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center">
+                  <Wallet className="w-6 h-6 text-white" />
+                </div>
+                <span className="text-xl font-bold text-white">FinanceTracker</span>
+              </div>
+              <p className="text-sm">Smart financial management for everyone.</p>
+            </div>
+
+            <div>
+              <h4 className="text-white font-semibold mb-4">Product</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <a href="#features" className="hover:text-emerald-400 transition-colors">
+                    Features
+                  </a>
+                </li>
+                <li>
+                  <a href="#feedback" className="hover:text-emerald-400 transition-colors">
+                    Contact Us
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-white font-semibold mb-4">Account</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <button
+                    onClick={() => navigate('/login')}
+                    className="hover:text-emerald-400 transition-colors"
+                  >
+                    Sign In
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => navigate('/signup')}
+                    className="hover:text-emerald-400 transition-colors"
+                  >
+                    Sign Up
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="border-t border-gray-800 pt-8 text-center text-sm">
+            <p>&copy; 2024 FinanceTracker. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
