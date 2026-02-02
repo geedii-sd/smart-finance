@@ -29,7 +29,7 @@
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/yourusername/smart-finance.git
+    git clone https://github.com/geedii-sd/smart-finance.git
     cd smart-finance
     ```
 
