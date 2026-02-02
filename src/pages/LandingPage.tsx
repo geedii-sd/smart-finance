@@ -25,7 +25,7 @@ export default function LandingPage() {
     message: '',
   });
 
-  const sectionRefs = useRef<(section: HTMLElement | null) => void>(() => { });
+
   const featuresRef = useRef<HTMLElement>(null);
   const feedbackRef = useRef<HTMLElement>(null);
 
@@ -178,48 +178,54 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-100 via-teal-50 to-cyan-100 animate-mesh py-32 px-4 min-h-[80vh] flex items-center justify-center">
-        {/* Animated Background Elements */}
-        <div className="absolute top-20 left-[10%] w-64 h-64 bg-primary-200/30 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-20 right-[10%] w-96 h-96 bg-secondary-200/30 rounded-full blur-3xl animate-float-delayed" />
+      <section className="relative min-h-screen flex items-center overflow-hidden">
+        {/* Background Image */}
+        <div
+          className="absolute inset-0 z-0"
+          style={{
+            backgroundImage: 'url("https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=2670&auto=format&fit=crop")',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        {/* Light Overlay to ensure text readability */}
+        <div className="absolute inset-0 bg-white/20 z-10" />
 
-        {/* Floating Geometric Shapes (Glassmorphism) */}
-        <div className="absolute top-1/4 left-1/4 w-12 h-12 glass-card rounded-lg rotate-12 animate-float opacity-40 hidden md:block" />
-        <div className="absolute bottom-1/4 right-1/4 w-16 h-16 glass-card rounded-full animate-float-delayed opacity-40 hidden md:block" />
-        <div className="absolute top-1/2 right-[15%] w-8 h-8 glass-card rounded-md -rotate-12 animate-float opacity-30 hidden md:block" />
-
-        <div className="max-w-7xl mx-auto text-center relative z-10 animate-reveal">
-          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
-            Take Control of Your{' '}
-            <span className="bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">
-              Financial Future
-            </span>
-          </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            Smart expense tracking, loan management, and savings planning all in one place. Perfect for families managing debt and building wealth.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button
-              onClick={() => navigate('/login')}
-              className="px-8 py-4 bg-white border-2 border-primary-600 text-primary-600 rounded-lg font-semibold hover:bg-primary-50 transition-all hover:scale-105"
-            >
-              Sign In
-            </button>
-            <button
-              onClick={() => navigate('/signup')}
-              className="px-8 py-4 bg-gradient-to-r from-primary-600 to-secondary-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all hover:scale-105"
-            >
-              Start Free Today
-            </button>
+        {/* Content */}
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-20">
+          <div className="max-w-4xl mx-auto text-center animate-reveal">
+            <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+              Take Control of Your{' '}
+              <span className="bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">
+                Financial Future
+              </span>
+            </h1>
+            <p className="text-xl text-gray-700 mb-8 max-w-2xl mx-auto font-medium">
+              Smart expense tracking, loan management, and savings planning all in one place. Perfect for families managing debt and building wealth.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button
+                onClick={() => navigate('/login')}
+                className="px-8 py-4 bg-white border-2 border-primary-600 text-primary-600 rounded-lg font-semibold hover:bg-primary-50 transition-all hover:scale-105 shadow-md hover:shadow-lg"
+              >
+                Sign In
+              </button>
+              <button
+                onClick={() => navigate('/signup')}
+                className="px-8 py-4 bg-gradient-to-r from-primary-600 to-secondary-600 text-white rounded-lg font-semibold hover:shadow-xl transition-all hover:scale-105"
+              >
+                Start Free Today
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="features" ref={featuresRef} className="py-20 px-4 bg-white opacity-0">
+      <section id="features" ref={featuresRef} className="py-24 px-4 bg-white opacity-0">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-gray-900 mb-4">Powerful Features</h2>
-            <p className="text-xl text-gray-600">Everything you need to manage your finances effectively</p>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">Everything you need to manage your finances effectively</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -228,16 +234,71 @@ export default function LandingPage() {
               return (
                 <div
                   key={index}
-                  className="p-8 bg-gradient-to-br from-gray-50 to-white rounded-2xl border border-gray-200 hover:border-primary-300 hover:shadow-lg transition-all hover:scale-105"
+                  className="p-8 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 ease-in-out group"
                 >
-                  <div className="w-14 h-14 bg-primary-100 rounded-lg flex items-center justify-center mb-4">
-                    <Icon className="w-7 h-7 text-primary-600" />
+                  <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary-600 transition-colors duration-300">
+                    <Icon className="w-7 h-7 text-primary-600 group-hover:text-white transition-colors duration-300" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-3">{feature.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{feature.description}</p>
+                  <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-primary-700 transition-colors">{feature.title}</h3>
+                  <p className="text-gray-600 leading-relaxed group-hover:text-gray-700">{feature.description}</p>
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-24 px-4 bg-gradient-to-b from-gray-50 to-white overflow-hidden">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col items-center gap-16">
+
+            {/* IMAGES ROW */}
+            <div className="flex flex-col md:flex-row gap-8 w-full justify-center items-center">
+              {/* Image 1 */}
+              <div className="relative group w-full md:w-5/12 max-w-lg">
+                <div className="absolute -inset-1 bg-gradient-to-r from-primary-600 to-secondary-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+                <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-white">
+                  <img src="/expense_viz_inr.png" alt="Expense Visualization" className="w-full" />
+                </div>
+              </div>
+
+              {/* Image 2 */}
+              <div className="relative group w-full md:w-5/12 max-w-lg">
+                <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+                <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-white">
+                  <img src="/analytics_viz_inr.png" alt="Analytics Visualization" className="w-full" />
+                </div>
+              </div>
+            </div>
+
+            {/* TEXT ROW */}
+            <div className="max-w-3xl mx-auto text-center">
+              <h2 className="text-4xl font-bold text-gray-900 mb-6">
+                See Your Money Like Never Before
+              </h2>
+
+              <p className="text-lg text-gray-600 mb-10 leading-relaxed">
+                Visualize your spending habits with intuitive charts and get AI-powered insights into your financial future.
+                Our platform doesn't just track your money; it helps you understand it.
+              </p>
+
+              <div className="flex justify-center">
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-4 text-left">
+                  {[
+                    'Real-time expense categorization',
+                    'Predictive spending analysis',
+                    'Interactive financial goals',
+                    'Customizable reports'
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-center space-x-3 text-gray-700">
+                      <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
           </div>
         </div>
       </section>

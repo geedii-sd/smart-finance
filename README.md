@@ -1,6 +1,6 @@
 # SmartFinance
 
-**SmartFinance** is a comprehensive financial management application designed to help you track expenses, manage loans, plan for goals, and gain predictive insights into your financial future using Machine Learning.
+**SmartFinance** is a comprehensive personal financial management application designed to help you track expenses, manage loans, plan for goals, and gain predictive insights into your financial future using Machine Learning.
 
 ## Features
 
