@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../lib/api';
-import { TrendingUp, TrendingDown, Wallet, CreditCard, PiggyBank, Banknote, AlertTriangle } from 'lucide-react';
+import { TrendingUp, TrendingDown, Wallet, CreditCard, Banknote, AlertTriangle } from 'lucide-react';
 import { Chart as ChartJS, ArcElement, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
 import { Pie, Bar } from 'react-chartjs-2';
 
@@ -15,9 +15,10 @@ interface StatsProps {
     savings: number;
   };
   loading: boolean;
+  selectedMonth: string;
 }
 
-export default function DashboardStats({ stats, loading }: StatsProps) {
+export default function DashboardStats({ stats, loading, selectedMonth }: StatsProps) {
   const { user } = useAuth();
   const [expensesByCategory, setExpensesByCategory] = useState<Record<string, number>>({});
   const [monthlyTrends, setMonthlyTrends] = useState<{ month: string; income: number; expenses: number }[]>([]);
@@ -27,7 +28,7 @@ export default function DashboardStats({ stats, loading }: StatsProps) {
       fetchExpensesByCategory();
       fetchMonthlyTrends();
     }
-  }, [user]);
+  }, [user, selectedMonth]);
 
   /* 
    * Replaced Supabase with API calls.
@@ -39,12 +40,11 @@ export default function DashboardStats({ stats, loading }: StatsProps) {
 
     try {
       const expenses = await api.expenses.list();
-      const currentMonth = new Date().toISOString().slice(0, 7);
 
       const categoryTotals: Record<string, number> = {};
 
       (expenses as any[]).forEach((expense) => {
-        if (expense.date && expense.date.startsWith(currentMonth)) {
+        if (expense.date && expense.date.startsWith(selectedMonth)) {
           categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + Number(expense.amount);
         }
       });
@@ -166,7 +166,7 @@ export default function DashboardStats({ stats, loading }: StatsProps) {
             <Wallet className="w-8 h-8 text-emerald-500" />
           </div>
           <p className="text-3xl font-bold text-gray-900">₹{stats.totalIncome.toFixed(2)}</p>
-          <p className="text-xs text-gray-500 mt-1">This month</p>
+          <p className="text-xs text-gray-500 mt-1">For {new Date(selectedMonth + '-01').toLocaleDateString('en', { month: 'long', year: 'numeric' })}</p>
         </div>
 
         <div className="bg-white rounded-xl shadow-sm p-6 border-l-4 border-red-500">
@@ -175,7 +175,7 @@ export default function DashboardStats({ stats, loading }: StatsProps) {
             <TrendingDown className="w-8 h-8 text-red-500" />
           </div>
           <p className="text-3xl font-bold text-gray-900">₹{stats.totalExpenses.toFixed(2)}</p>
-          <p className="text-xs text-gray-500 mt-1">This month</p>
+          <p className="text-xs text-gray-500 mt-1">For {new Date(selectedMonth + '-01').toLocaleDateString('en', { month: 'long', year: 'numeric' })}</p>
         </div>
 
         <div className="bg-white rounded-xl shadow-sm p-6 border-l-4 border-blue-500">

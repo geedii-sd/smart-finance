@@ -25,6 +25,7 @@ import { checkNotifications } from '../../utils/notificationHelpers';
 export default function Dashboard() {
   const { user, signOut } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
+  const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7));
   const [stats, setStats] = useState({
     totalIncome: 0,
     totalExpenses: 0,
@@ -35,14 +36,12 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetchDashboardData();
-  }, [user]);
+  }, [user, selectedMonth]);
 
   const fetchDashboardData = async () => {
     if (!user) return;
 
     try {
-      const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
-
       const [incomeData, expensesData, loansData, goalsData] = await Promise.all([
         api.income.list(),
         api.expenses.list(),
@@ -50,17 +49,17 @@ export default function Dashboard() {
         api.goals.list()
       ]);
 
-      // Calculate Income for current month
+      // Calculate Income for selected month
       const grossIncome = (incomeData as any[]).reduce((sum, item) => {
-        if (item.date && item.date.startsWith(currentMonth)) {
+        if (item.date && item.date.startsWith(selectedMonth)) {
           return sum + Number(item.amount);
         }
         return sum;
       }, 0);
 
-      // Calculate Expenses for current month
+      // Calculate Expenses for selected month
       const totalExpenses = (expensesData as any[]).reduce((sum, item) => {
-        if (item.date && item.date.startsWith(currentMonth)) {
+        if (item.date && item.date.startsWith(selectedMonth)) {
           return sum + Number(item.amount);
         }
         return sum;
@@ -74,27 +73,13 @@ export default function Dashboard() {
         return sum;
       }, 0);
 
-      // Calculate Goal Savings (Funds allocated/saved towards goals)
-      const totalGoalSavings = (goalsData as any[]).reduce((sum, item) => {
-        if (item.status !== 'completed') {
-          return sum + Number(item.saved_amount);
-        }
-        return sum;
-      }, 0);
-
-      // Calculate Paid Loans based on current month's expenses
-      // Calculate Paid Loans based on current month's expenses
+      // Calculate Paid Loans based on selected month's expenses
       const paidLoanIds = new Set<string>();
       (expensesData as any[]).forEach((expense) => {
         // Robust date check: Compare year and month
         if (expense.date && expense.category === 'EMI') {
-          const expenseDate = new Date(expense.date);
-          const currentDate = new Date(); // Use current date for "this month" context or the configured currentMonth if applicable
-
-          // Check if expense is in the current month (YYYY-MM match)
-          const isSameMonth = expense.date.startsWith(currentMonth) ||
-            (expenseDate.getFullYear() === new Date(currentMonth).getFullYear() &&
-              expenseDate.getMonth() === new Date(currentMonth).getMonth());
+          // Check if expense is in the selected month (YYYY-MM match)
+          const isSameMonth = expense.date.startsWith(selectedMonth);
 
           if (isSameMonth) {
             const loan = (loansData as any[]).find(l => expense.note?.includes(l.loan_name));
@@ -148,11 +133,11 @@ export default function Dashboard() {
   const renderContent = () => {
     switch (activeTab) {
       case 'overview':
-        return <DashboardStats stats={stats} loading={loading} />;
+        return <DashboardStats stats={stats} loading={loading} selectedMonth={selectedMonth} />;
       case 'income':
-        return <IncomeManager onUpdate={fetchDashboardData} />;
+        return <IncomeManager onUpdate={fetchDashboardData} selectedMonth={selectedMonth} />;
       case 'expenses':
-        return <ExpenseTracker onUpdate={fetchDashboardData} />;
+        return <ExpenseTracker onUpdate={fetchDashboardData} selectedMonth={selectedMonth} />;
       case 'loans':
         return <LoanManager onUpdate={fetchDashboardData} currentBalance={stats.savings} />;
       case 'goals':
@@ -164,7 +149,7 @@ export default function Dashboard() {
       case 'analytics':
         return <Analytics />;
       default:
-        return <DashboardStats stats={stats} loading={loading} />;
+        return <DashboardStats stats={stats} loading={loading} selectedMonth={selectedMonth} />;
     }
   };
 
@@ -183,6 +168,16 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5">
+                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Viewing:</span>
+                <input
+                  type="month"
+                  value={selectedMonth}
+                  onChange={(e) => setSelectedMonth(e.target.value)}
+                  className="bg-transparent border-none text-sm font-bold text-gray-900 focus:ring-0 cursor-pointer"
+                />
+              </div>
+
               <span className="text-sm text-gray-700">
                 {user?.user_metadata?.name || user?.email}
               </span>

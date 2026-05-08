@@ -3,3 +3,5 @@ pandas
 scikit-learn
 flask-cors
 python-dotenv
+joblib
+numpy

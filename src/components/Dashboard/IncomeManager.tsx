@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../lib/api';
-import { PlusCircle, Trash2, Edit2, IndianRupee } from 'lucide-react';
+import { PlusCircle, Trash2, IndianRupee } from 'lucide-react';
 
 interface Income {
   id: string;
@@ -12,9 +12,10 @@ interface Income {
 
 interface IncomeManagerProps {
   onUpdate: () => void;
+  selectedMonth: string;
 }
 
-export default function IncomeManager({ onUpdate }: IncomeManagerProps) {
+export default function IncomeManager({ onUpdate, selectedMonth }: IncomeManagerProps) {
   const { user } = useAuth();
   const [incomes, setIncomes] = useState<Income[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -78,7 +79,8 @@ export default function IncomeManager({ onUpdate }: IncomeManagerProps) {
     }
   };
 
-  const totalIncome = incomes.reduce((sum, income) => sum + Number(income.amount), 0);
+  const filteredIncomes = incomes.filter(income => income.date && income.date.startsWith(selectedMonth));
+  const totalIncome = filteredIncomes.reduce((sum, income) => sum + Number(income.amount), 0);
 
   return (
     <div className="space-y-6">
@@ -86,7 +88,7 @@ export default function IncomeManager({ onUpdate }: IncomeManagerProps) {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Income Manager</h2>
-            <p className="text-gray-600 mt-1">Track all your income sources</p>
+            <p className="text-gray-600 mt-1">Track your income for {new Date(selectedMonth + '-01').toLocaleDateString('en', { month: 'long', year: 'numeric' })}</p>
           </div>
           <button
             onClick={() => setShowForm(!showForm)}
@@ -162,7 +164,7 @@ export default function IncomeManager({ onUpdate }: IncomeManagerProps) {
         <div className="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg p-6 text-white mb-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-emerald-100 text-sm mb-1">Total Income (All Time)</p>
+              <p className="text-emerald-100 text-sm mb-1">Total Income ({new Date(selectedMonth + '-01').toLocaleDateString('en', { month: 'long', year: 'numeric' })})</p>
               <p className="text-4xl font-bold">₹{totalIncome.toFixed(2)}</p>
             </div>
             <IndianRupee className="w-16 h-16 text-emerald-200 opacity-50" />
@@ -170,13 +172,13 @@ export default function IncomeManager({ onUpdate }: IncomeManagerProps) {
         </div>
 
         <div className="space-y-3">
-          {incomes.length === 0 ? (
+          {filteredIncomes.length === 0 ? (
             <div className="text-center py-12 text-gray-400">
               <IndianRupee className="w-16 h-16 mx-auto mb-4 opacity-50" />
-              <p>No income entries yet. Add your first income source!</p>
+              <p>No income entries for this month.</p>
             </div>
           ) : (
-            incomes.map((income) => (
+            filteredIncomes.map((income) => (
               <div
                 key={income.id}
                 className="flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"

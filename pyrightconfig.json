@@ -1,0 +1,10 @@
+{
+  "venvPath": "c:/Users/gurud/MainProject/SmartFinance",
+  "venv": ".venv",
+  "extraPaths": [
+    "c:/Users/gurud/MainProject/SmartFinance/src/ml_service",
+    "c:/Users/gurud/MainProject/SmartFinance/.venv/Lib/site-packages"
+  ],
+  "pythonVersion": "3.13",
+  "typeCheckingMode": "basic"
+}

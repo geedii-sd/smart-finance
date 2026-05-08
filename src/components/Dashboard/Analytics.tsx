@@ -129,17 +129,26 @@ const Analytics: React.FC = () => {
                                 {analysis?.anomalies.length || 0}
                             </span>
                         </div>
-                        <div className="space-y-3 max-h-40 overflow-y-auto pr-2">
+                        <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
                             {analysis?.anomalies.map((a, idx) => (
-                                <div key={idx} className="text-sm bg-amber-50 p-2 rounded text-amber-900">
-                                    <span className="font-medium block">{a.reason}</span>
-                                    <span className="text-xs text-amber-700">
-                                        Amount: ₹{a.transaction?.amount} ({a.transaction?.note})
-                                    </span>
+                                <div key={idx} className="text-sm bg-amber-50 p-3 rounded-lg border border-amber-100 text-amber-900 group transition-all hover:bg-amber-100">
+                                    <div className="flex items-start justify-between">
+                                        <span className="font-bold block text-sm mb-1">{a.reason}</span>
+                                        {a.reason.includes('Spike') && <Zap className="w-3 h-3 text-amber-600 animate-pulse" />}
+                                    </div>
+                                    <div className="flex items-center justify-between text-xs text-amber-700">
+                                        <span>Amount: ₹{Number(a.transaction?.amount).toLocaleString()} ({a.transaction?.note || 'No description'})</span>
+                                        <span className="text-amber-500 font-medium">
+                                            {a.transaction?.date ? new Date(a.transaction.date).toLocaleDateString('en', { month: 'short', day: 'numeric' }) : ''}
+                                        </span>
+                                    </div>
                                 </div>
                             ))}
                             {(!analysis || analysis.anomalies.length === 0) && (
-                                <p className="text-sm text-gray-500 italic">No anomalies detected.</p>
+                                <div className="text-center py-6">
+                                    <ShieldCheck className="w-12 h-12 text-emerald-100 mx-auto mb-2" />
+                                    <p className="text-sm text-gray-400 italic">No unusual activity detected in recent transactions.</p>
+                                </div>
                             )}
                         </div>
                     </div>

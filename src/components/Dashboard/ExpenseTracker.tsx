@@ -13,6 +13,7 @@ interface Expense {
 
 interface ExpenseTrackerProps {
   onUpdate: () => void;
+  selectedMonth: string;
 }
 
 const CATEGORIES = [
@@ -27,7 +28,7 @@ const CATEGORIES = [
   'Others',
 ];
 
-export default function ExpenseTracker({ onUpdate }: ExpenseTrackerProps) {
+export default function ExpenseTracker({ onUpdate, selectedMonth }: ExpenseTrackerProps) {
   const { user } = useAuth();
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -95,9 +96,11 @@ export default function ExpenseTracker({ onUpdate }: ExpenseTrackerProps) {
     }
   };
 
-  const filteredExpenses = filter === 'all'
-    ? expenses
-    : expenses.filter(exp => exp.category === filter);
+  const filteredExpenses = expenses.filter(exp => {
+    const matchesMonth = exp.date && exp.date.startsWith(selectedMonth);
+    const matchesCategory = filter === 'all' || exp.category === filter;
+    return matchesMonth && matchesCategory;
+  });
 
   const totalExpenses = filteredExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
 
@@ -122,7 +125,7 @@ export default function ExpenseTracker({ onUpdate }: ExpenseTrackerProps) {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Expense Tracker</h2>
-            <p className="text-gray-600 mt-1">Monitor your spending habits</p>
+            <p className="text-gray-600 mt-1">Monitor your spending for {new Date(selectedMonth + '-01').toLocaleDateString('en', { month: 'long', year: 'numeric' })}</p>
           </div>
           <button
             onClick={() => setShowForm(!showForm)}
@@ -229,7 +232,9 @@ export default function ExpenseTracker({ onUpdate }: ExpenseTrackerProps) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-red-100 text-sm mb-1">
-                {filter === 'all' ? 'Total Expenses (All Time)' : `${filter} Expenses`}
+                {filter === 'all'
+                  ? `Total Expenses (${new Date(selectedMonth + '-01').toLocaleDateString('en', { month: 'long', year: 'numeric' })})`
+                  : `${filter} Expenses (${new Date(selectedMonth + '-01').toLocaleDateString('en', { month: 'long', year: 'numeric' })})`}
               </p>
               <p className="text-4xl font-bold">₹{totalExpenses.toFixed(2)}</p>
             </div>
@@ -241,7 +246,7 @@ export default function ExpenseTracker({ onUpdate }: ExpenseTrackerProps) {
           {filteredExpenses.length === 0 ? (
             <div className="text-center py-12 text-gray-400">
               <ShoppingBag className="w-16 h-16 mx-auto mb-4 opacity-50" />
-              <p>No expenses recorded yet. Start tracking your spending!</p>
+              <p>No expenses for this month.</p>
             </div>
           ) : (
             filteredExpenses.map((expense) => (
